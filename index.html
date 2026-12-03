@@ -282,6 +282,11 @@ textarea.inp{height:120px;padding:12px;font-size:16px;font-family:ui-monospace,M
 .pr{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(251,179,21,.1);color:#ffd36b;font-size:14px;margin-bottom:6px}
 .pr .i{color:var(--warn)}
 
+/* puxar pra atualizar */
+.ptr{position:fixed;top:calc(var(--st) + 8px);left:50%;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:var(--s2);border:1px solid var(--line2);box-shadow:0 10px 24px -10px rgba(0,0,0,.7);display:grid;place-items:center;z-index:150;opacity:0;transform:translateY(-64px);pointer-events:none}
+.ptr .i{width:22px;height:22px;color:var(--acc)}
+.ptr.spin .i{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 /* toast */
 #toast{position:fixed;left:0;right:0;top:calc(var(--st) + 10px);z-index:200;display:grid;justify-items:center;pointer-events:none;padding:0 16px}
 .tst{display:flex;align-items:center;gap:10px;max-width:520px;padding:12px 16px;border-radius:16px;background:var(--toastbg);border:1px solid var(--line2);box-shadow:0 14px 34px -10px rgba(0,0,0,.7);font-size:14.5px;font-weight:600;animation:tin .3s cubic-bezier(.2,.9,.25,1)}
@@ -539,7 +544,7 @@ const ICON={
 
 /* ===== Pressão Mode · estado e regras ===== */
 'use strict';
-const VERSION='1.5.4';
+const VERSION='1.5.5';
 const KEY='pressaoMode.v1';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -1033,7 +1038,19 @@ function applySkin(){const t=S.settings.theme||'chama';document.documentElement.
 let skinOpen=false;
 ACT.skintog=()=>{skinOpen=!skinOpen;render(true)};
 ACT.skin=b=>{S.settings.theme=b.dataset.v;save();applySkin();render(true)};
-ACT.upd=async()=>{toast('Procurando atualização…',{icon:'rotate'});save(true);try{if(SWR)await SWR.update()}catch(e){}try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/const VERSION='([0-9.]+)'/);if(m&&m[1]!==VERSION){toast(`Atualizando pra versão ${m[1]}…`,{icon:'rotate'});setTimeout(()=>location.reload(),600);return}}catch(e){}toast(`Você já tá na versão mais nova (${VERSION})`,{icon:'check'})};
+async function newerVersion(){save(true);try{if(SWR)await SWR.update()}catch(e){}try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/const VERSION='([0-9.]+)'/);if(m&&m[1]!==VERSION)return m[1]}catch(e){}return null}
+ACT.upd=async()=>{toast('Procurando atualização…',{icon:'rotate'});const n=await newerVersion();if(n){toast(`Atualizando pra versão ${n}…`,{icon:'rotate'});setTimeout(()=>location.reload(),600);return}toast(`Você já tá na versão mais nova (${VERSION})`,{icon:'check'})};
+/* puxar pra baixo pra atualizar */
+const PTR={y0:null,dy:0,busy:false};
+function ptrEl(){let e=$('#ptr');if(!e){e=document.createElement('div');e.id='ptr';e.className='ptr';e.innerHTML=ICON.rotate;document.body.appendChild(e)}return e}
+function ptrShow(px){const e=ptrEl(),ic=e.firstChild;e.style.transition=px?'none':'transform .25s,opacity .25s';e.style.opacity=px?Math.min(1,px/64):0;e.style.transform=`translateY(${px-64}px)`;if(ic&&!e.classList.contains('spin'))ic.style.transform=`rotate(${px*4}deg)`}
+async function doRefresh(){if(PTR.busy)return;PTR.busy=true;const e=ptrEl();e.firstChild.style.transform='';e.classList.add('spin');e.style.transition='transform .2s';e.style.transform='translateY(8px)';e.style.opacity=1;
+ const n=await newerVersion();if(n){toast(`Atualizando pra versão ${n}…`,{icon:'rotate'});setTimeout(()=>location.reload(),500);return}
+ render(true);setTimeout(()=>{e.classList.remove('spin');ptrShow(0);PTR.busy=false;toast('Tudo atualizado',{icon:'check',ms:1500})},450)}
+document.addEventListener('touchstart',e=>{if(PTR.busy||sheetOpen()||window.scrollY>2||e.touches.length!==1){PTR.y0=null;return}PTR.y0=e.touches[0].clientY;PTR.dy=0},{passive:true});
+document.addEventListener('touchmove',e=>{if(PTR.y0==null)return;const dy=e.touches[0].clientY-PTR.y0;if(dy<=0||window.scrollY>2){PTR.dy=0;ptrShow(0);return}PTR.dy=dy;ptrShow(Math.min(dy*.5,96))},{passive:true});
+document.addEventListener('touchend',()=>{if(PTR.y0==null)return;const pulled=PTR.dy*.5;PTR.y0=null;PTR.dy=0;if(pulled>=64)doRefresh();else ptrShow(0)},{passive:true});
+document.addEventListener('touchcancel',()=>{PTR.y0=null;ptrShow(0)},{passive:true});
 ACT.set=b=>{const k=b.dataset.k;S.settings[k]=!S.settings[k];save();render(true)};
 ACT.unfix=()=>{S.swaps={};save();render(true);toast('Trocas fixadas removidas',{icon:'swap'})};
 ACT.wipe=()=>{S=fresh();registerSlots();applySkin();save(true);stopRest();promptShown=false;go('hoje');toast('Dados apagados',{icon:'trash'})};
