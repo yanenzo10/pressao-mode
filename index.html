@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0c0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -38,7 +38,9 @@ LAYOUT: uma coluna de celular, barra de abas embaixo, folhas que sobem de baixo,
 :root[data-skin=turquesa]{--bg:#070c0c;--s1:#0f1717;--s2:#152020;--s3:#1d2c2b;--line:#213130;--line2:#2b403e;--acc:#2dd4bf;--acc2:#5eead4;--acc-ink:#022420;--accbg:rgba(45,212,191,.12);--accglow:rgba(45,212,191,.42);--accdeep:rgba(8,48,44,.95);--herobg:rgba(45,212,191,.10);--tabbg:rgba(7,12,12,.88);--glass:rgba(25,38,37,.92);--toastbg:rgba(29,44,43,.96)}
 :root[data-skin=indigo]{--bg:#0a0a12;--s1:#13131f;--s2:#1a1a29;--s3:#242436;--line:#29293d;--line2:#35354f;--acc:#8b8cff;--acc2:#b0b1ff;--acc-ink:#0b0b2a;--accbg:rgba(139,140,255,.14);--accglow:rgba(139,140,255,.45);--accdeep:rgba(34,30,78,.95);--herobg:rgba(139,140,255,.12);--tabbg:rgba(10,10,18,.88);--glass:rgba(34,34,52,.92);--toastbg:rgba(36,36,54,.96)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);overflow-x:clip;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0}
@@ -255,7 +257,7 @@ button.flame{cursor:pointer}
 .fld{display:grid;gap:6px;margin-bottom:14px}
 .fld>span{font-size:13px;color:var(--ink2);font-weight:650}
 .inp,.fld input[type=date],select.inp,textarea.inp{width:100%;height:48px;border-radius:13px;border:1px solid var(--line2);background:var(--s2);padding:0 14px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
-textarea.inp{height:120px;padding:12px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+textarea.inp{height:120px;padding:12px;font-size:16px;font-family:ui-monospace,Menlo,monospace}
 .inp:focus{border-color:var(--acc)}
 .stp.big{height:52px}.stp.big button{width:52px;font-size:24px}.stp.big input{font-size:22px}
 .seg{display:flex;gap:4px;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
@@ -536,7 +538,7 @@ const ICON={
 
 /* ===== Pressão Mode · estado e regras ===== */
 'use strict';
-const VERSION='1.5.1';
+const VERSION='1.5.2';
 const KEY='pressaoMode.v1';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -739,7 +741,7 @@ function vHoje(){const I=buildIndex(),t=today(),si=streakInfo(I),lvi=flameLevel(
   :S.active?`<div class="act gym big-act"><div class="ic">${ICON.dumbbell}</div><div><b>Treino ${S.active.wid} em andamento</b><span class="s">${WK[S.active.wid].name} · ${countDone(S.active)}/${countTotal(S.active)} séries</span></div><button class="btn pri" data-a="resume">${ICON.play}Continuar treino</button></div>`
   :`<div class="act gym big-act"><div class="ic">${ICON.dumbbell}</div><div><b>Treino ${nw.id} · ${nw.name}</b><span class="s">${slotsOf(nw.id).length} exercícios · uns 40 min${adapting()?' · adaptação: 2 séries':''}</span></div><button class="btn pri" data-a="start" data-w="${nw.id}">${ICON.play}Começar treino ${nw.id}</button></div>`;
  const cs=d?d.cardio:[],cOk=cm>=CARDIO_GOAL;
- const cardioA=`<div class="act cardio${cOk?' done':''}"><div class="ic">${ICON.pulse}</div><div><b>Cardio${cm?` · ${cm} min`:''}</b><span class="s">${cs.length?cs.map(c=>cardioTxt(c,true)).join(' + '):`${CARDIO_GOAL} min de bike, esteira ou escada`}</span></div>${cOk?`<button class="done-chip" data-a="cardio" aria-label="Adicionar mais cardio">${ICON.check}</button>`:`<button class="btn sm" data-a="cardio">${cm?'Mais':'Registrar'}</button>`}</div>`;
+ const cardioA=`<div class="act cardio${cOk?' done':''}"><div class="ic">${ICON.pulse}</div><div><b>Cardio${cm?` · ${cm} min`:''}</b><span class="s">${cs.length?cs.map(c=>cardioTxt(c,true)).join(' + '):`${CARDIO_GOAL} min de bike, esteira ou escada`}</span></div>${cs.length?`<button class="btn sm" data-a="cardiolist">${ICON.pencil}Editar</button>`:`<button class="btn sm" data-a="cardio">Registrar</button>`}</div>`;
  const js=d?d.jj:[];const jjA=`<div class="act jj${js.length?' done':''}"><div class="ic">${ICON.belt}</div><div><b>Jiu-jitsu</b><span class="s">${js.length?js.map(j=>{const p=j.rolas.filter(r=>r==='pesado').length;return `${plural(j.rolas.length,'rola','rolas')}${p?` · ${p} pesado${p>1?'s':''}`:''}${j.full?'':' · parcial'}`}).join(' + '):`Meta: 3 por semana · ${w.jj}/3`}</span></div>${js.length?`<button class="done-chip" data-a="day" data-k="${t}" aria-label="Ver jiu-jitsu de hoje">${ICON.check}</button>`:`<button class="btn sm" data-a="jj">Registrar</button>`}</div>`;
  const ms=d?d.mt:[];const mtA=`<div class="act mt${ms.length?' done':''}"><div class="ic">${ICON.zap}</div><div><b>Muay Thai</b><span class="s">${ms.length?'Foi hoje':'Só marca se foi'}</span></div>${ms.length?`<button class="done-chip" data-a="day" data-k="${t}" aria-label="Ver Muay Thai de hoje">${ICON.check}</button>`:`<button class="btn sm" data-a="mt">Marcar</button>`}</div>`;
  const ws=weekStart(t),wSorted=[...S.weights].sort((a,b)=>a.date<b.date?-1:1),lastW=wSorted[wSorted.length-1],weighed=S.weights.some(x=>x.date>=ws&&x.date<=t);
@@ -886,16 +888,20 @@ ACT.rotlater=()=>{S.cycleSnooze=addDays(today(),7);save();render(true)};
 ACT.close=()=>closeSheet();
 ACT.pinc=b=>{const inp=$('#'+b.dataset.t);if(!inp)return;const v=r1(Math.max(0,(num(inp.value)||0)+(+b.dataset.s)));inp.value=fmtKg(v)};
 function segPick(b,key){SH[key]=b.dataset.v;for(const x of b.parentElement.children)x.classList.toggle('on',x===b)}
-ACT.cardio=b=>{const k=b&&b.dataset.k||today(),last=[...S.cardio].sort((a,c)=>a.date<c.date?-1:1).pop(),ty=last&&CT[last.type]?last.type:'bike';SH={type:ty,k};
- sheet(`<h3>Registrar cardio</h3>${dateFld(k)}<div class="seg">${Object.keys(CT).map(t=>`<button data-a="ctype" data-v="${t}" class="${t===ty?'on':''}">${CT[t]}</button>`).join('')}</div><p class="note">A bike é a opção mais segura pro joelho.</p>
- <div class="fld"><span>Tempo (minutos)</span>${pstp('cmin',CARDIO_GOAL,5,'numeric')}</div>
- <div class="two"><div class="fld"><span>Distância (km)</span><input class="inp" id="ckm" inputmode="decimal" placeholder="Ex.: 6,5" autocomplete="off"></div><div class="fld"><span>Calorias (kcal)</span><input class="inp" id="ckcal" inputmode="numeric" placeholder="Ex.: 180" autocomplete="off"></div></div>
- <div class="fld"><span>Velocidade ou nível (opcional)</span><input class="inp" id="cspd" inputmode="decimal" placeholder="Ex.: 22" autocomplete="off"></div>
- <p class="note">Copia o que o visor da máquina mostrar. O que não tiver, deixa em branco.</p><button class="btn pri block" data-a="savecardio">Salvar cardio</button>`)};
+function cardioForm(k,c){const last=[...S.cardio].sort((a,x)=>a.date<x.date?-1:1).pop(),ty=c?c.type:(last&&CT[last.type]?last.type:'bike');SH={type:ty,k,edit:c?c.id:null};
+ sheet(`<h3>${c?'Editar cardio':'Registrar cardio'}</h3>${dateFld(c?c.date:k)}<div class="seg">${Object.keys(CT).map(t=>`<button data-a="ctype" data-v="${t}" class="${t===ty?'on':''}">${CT[t]}</button>`).join('')}</div><p class="note">A bike é a opção mais segura pro joelho.</p>
+ <div class="fld"><span>Tempo (minutos)</span>${pstp('cmin',c?c.min:CARDIO_GOAL,5,'numeric')}</div>
+ <div class="two"><div class="fld"><span>Distância (km)</span><input class="inp" id="ckm" inputmode="decimal" placeholder="Ex.: 6,5" autocomplete="off" value="${c&&c.km?fmtKg(c.km):''}"></div><div class="fld"><span>Calorias (kcal)</span><input class="inp" id="ckcal" inputmode="numeric" placeholder="Ex.: 180" autocomplete="off" value="${c&&c.kcal?c.kcal:''}"></div></div>
+ <div class="fld"><span>Velocidade ou nível (opcional)</span><input class="inp" id="cspd" inputmode="decimal" placeholder="Ex.: 22" autocomplete="off" value="${c&&c.spd?fmtKg(c.spd):''}"></div>
+ <p class="note">Copia o que o visor da máquina mostrar. O que não tiver, deixa em branco.</p><button class="btn pri block" data-a="savecardio">${c?'Salvar alterações':'Salvar cardio'}</button>${c?`<button class="btn danger block" data-a="delcardio" data-id="${c.id}" data-confirm="Toca de novo pra apagar">${ICON.trash}Apagar esse cardio</button>`:''}`)}
+ACT.cardio=b=>{const k=b&&b.dataset.k||today(),id=b&&b.dataset.id,c=id?S.cardio.find(x=>x.id===id):null;cardioForm(k,c)};
+ACT.cardiolist=b=>{const k=b&&b.dataset.k||today(),cs=S.cardio.filter(c=>c.date===k);if(!cs.length){cardioForm(k,null);return}
+ sheet(`<h3>Cardio de ${k===today()?'hoje':fmtD(k)}</h3><p>Toca em editar pra corrigir ou completar, ou apaga o que entrou repetido.</p>${cs.map(c=>`<div class="dd-item"><div><b>${CT[c.type]||esc(c.type)} · ${c.min} min</b><div class="tiny">${esc([c.km?fmtKg(c.km)+' km':'',c.kcal?Math.round(c.kcal)+' kcal':'',c.spd?'vel. '+fmtKg(c.spd):''].filter(Boolean).join(' · ')||'Sem distância nem calorias')}</div></div><div class="row" style="gap:4px"><button class="del" data-a="cardio" data-id="${c.id}" aria-label="Editar">${ICON.pencil}</button><button class="del" data-a="delcardio" data-id="${c.id}" data-confirm="Apagar?" aria-label="Apagar">${ICON.trash}</button></div></div>`).join('')}<button class="btn block" style="margin-top:8px" data-a="cardio" data-k="${k}">${ICON.plus}Adicionar outro cardio</button><button class="btn ghost block" data-a="close">Fechar</button>`)};
+ACT.delcardio=b=>{const c=S.cardio.find(x=>x.id===b.dataset.id);if(!c)return;S.cardio=S.cardio.filter(x=>x.id!==c.id);save(true);render(true);const left=S.cardio.some(x=>x.date===c.date);if(left)ACT.cardiolist({dataset:{k:c.date}});else closeSheet();toast('Cardio apagado',{icon:'trash'})};
 ACT.ctype=b=>segPick(b,'type');
 ACT.savecardio=()=>{const k=pickDate(),min=Math.round(num($('#cmin').value)||0);if(min<=0){toast('Coloca quantos minutos',{icon:'info'});return}const spd=num($('#cspd').value),km=num($('#ckm').value),kcal=num($('#ckcal').value);
- const c={id:uid(),date:k,type:SH.type,min,km:km>0?r1(km):null,kcal:kcal>0?Math.round(kcal):null,spd:spd>0?spd:null};
- withStreak(()=>{S.cardio.push(c);save(true)});closeSheet();render(true);toast(`Cardio salvo: ${cardioTxt(c,true)}`,{icon:'pulse'})};
+ const c={id:SH.edit||uid(),date:k,type:SH.type,min,km:km>0?r1(km):null,kcal:kcal>0?Math.round(kcal):null,spd:spd>0?spd:null};
+ withStreak(()=>{if(SH.edit)S.cardio=S.cardio.map(x=>x.id===c.id?c:x);else S.cardio.push(c);save(true)});closeSheet();render(true);toast(`${SH.edit?'Cardio atualizado':'Cardio salvo'}: ${cardioTxt(c,true)}`,{icon:'pulse'})};
 function drawChips(){const c=$('#chips');if(!c)return;c.innerHTML=SH.rolas.map((r,j)=>`<button class="chip ${r}" data-a="rolax" data-j="${j}" aria-label="Remover rola ${j+1}">${j+1}. ${RL[r]}${ICON.x}</button>`).join('');const n=SH.rolas.length;$('#rsum').textContent=n?`${plural(n,'rola','rolas')} · uns ${n*5} min de luta`:'Nenhum rola ainda'}
 ACT.jj=b=>{const k=b&&b.dataset.k||today();SH={k,rolas:[],full:'1'};sheet(`<h3>Registrar jiu-jitsu</h3>${dateFld(k)}<div class="fld"><span>Fez o treino todo?</span><div class="seg" style="margin:0"><button data-a="jfull" data-v="1" class="on">Sim, completo</button><button data-a="jfull" data-v="0">Só uma parte</button></div></div>
  <div class="fld"><span>Rolas: toca uma vez pra cada luta</span><div class="rola-btns"><button data-a="rola" data-v="leve">Leve<small>sem muito esforço</small></button><button data-a="rola" data-v="medio">Médio<small>esforço normal</small></button><button data-a="rola" data-v="pesado">Pesado<small>graduado ou pesado</small></button></div><div class="chips" id="chips"></div><div class="tiny" id="rsum">Nenhum rola ainda</div></div><button class="btn pri block" data-a="savejj">Salvar jiu-jitsu</button>`)};
@@ -931,7 +937,7 @@ function daySheet(k){const I=buildIndex(),d=I[k]||{gym:[],cardio:[],jj:[],mt:[],
  let h=`<h3>${cap(fmtLong(k))}</h3>`;
  if(complete(I,k))h+=`<div class="status good" style="margin:0 0 6px">${ICON.flame}Dia completo: academia + cardio</div>`;else if(S.streak.restored.includes(k))h+=`<div class="status" style="margin:0 0 6px;color:#7cc4ff">${ICON.shield}Foguinho salvo com restaurar</div>`;
  h+=sec('Academia',d.gym.map(s=>`<div class="dd-item"><div><b>Treino ${s.wid} · ${WK[s.wid].name}</b>${s.manual?'<div class="tiny">Registrado sem detalhes</div>':`<ul>${sessionLines(s).slice(1).map(l=>`<li>${esc(l.slice(2))}</li>`).join('')}</ul><button class="btn sm" style="margin-top:10px" data-a="edit" data-id="${s.id}">${ICON.pencil}Editar cargas e reps</button>`}</div>${del('s',s.id)}</div>`));
- h+=sec('Cardio',d.cardio.map(c=>{const ex=[c.km?fmtKg(c.km)+' km':'',c.kcal?Math.round(c.kcal)+' kcal':'',c.spd?'vel. '+fmtKg(c.spd):''].filter(Boolean).join(' · ');return `<div class="dd-item"><div><b>${CT[c.type]||esc(c.type)} · ${c.min} min</b>${ex?`<div class="tiny">${esc(ex)}</div>`:''}</div>${del('c',c.id)}</div>`}));
+ h+=sec('Cardio',d.cardio.map(c=>{const ex=[c.km?fmtKg(c.km)+' km':'',c.kcal?Math.round(c.kcal)+' kcal':'',c.spd?'vel. '+fmtKg(c.spd):''].filter(Boolean).join(' · ');return `<div class="dd-item"><div><b>${CT[c.type]||esc(c.type)} · ${c.min} min</b>${ex?`<div class="tiny">${esc(ex)}</div>`:''}</div><div class="row" style="gap:4px"><button class="del" data-a="cardio" data-id="${c.id}" aria-label="Editar">${ICON.pencil}</button>${del('c',c.id)}</div></div>`}));
  h+=sec('Jiu-jitsu',d.jj.map(j=>`<div class="dd-item"><div><b>${plural(j.rolas.length,'rola','rolas')}${j.full?'':' · treino parcial'}</b><div class="chips" style="margin:6px 0 0;min-height:0">${j.rolas.map(r=>`<span class="chip ${r}">${RL[r]}</span>`).join('')}</div></div>${del('j',j.id)}</div>`));
  h+=sec('Muay Thai',d.mt.map(x=>`<div class="dd-item"><b>Foi no Muay Thai</b>${del('m',x.id)}</div>`));
  h+=sec('Peso',d.w.map(w=>`<div class="dd-item"><b>${fmtKg(w.kg)} kg</b>${del('w',w.id)}</div>`));
@@ -1063,6 +1069,8 @@ document.addEventListener('change',e=>{const t=e.target;if(t.matches('input[data
  else if(t.id==='imp'&&t.files&&t.files[0]){t.files[0].text().then(importText);t.value=''}else if(t.id==='exsel'){evoEx=t.value;render(true)}else if(t.id==='axg'){SH.g=t.value;SH.pick=null;refreshAx()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('.stp input,.inp'))e.target.blur()});
 document.addEventListener('pointerdown',unlockAudio,{once:true,passive:true});
+for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save(true);return}tick();if(today()!==lastDay){promptShown=false;render(true)}else wake(tab==='treino'&&!!S.active)});
 window.addEventListener('pagehide',()=>save(true));
 function init(){load();applySkin();if(S.active&&S.active.rest&&S.active.rest.end>Date.now()){T=S.active.rest;drawTimer();tI=setInterval(tick,250)}else if(S.active)S.active.rest=null;
