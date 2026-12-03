@@ -140,6 +140,7 @@ button.flame{cursor:pointer}
 .ban b{color:var(--ink);display:block;font-size:15px;margin-bottom:2px}
 .ban .i{color:var(--acc);margin-top:2px}
 .ban .acts-r{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.ban .acts-r .i{color:inherit;margin:0}
 .ban.info .i{color:#7cc4ff}
 .ban.warn{background:var(--warnbg);border-color:rgba(251,179,21,.3)}.ban.warn .i{color:var(--warn)}
 
@@ -535,7 +536,7 @@ const ICON={
 
 /* ===== Pressão Mode · estado e regras ===== */
 'use strict';
-const VERSION='1.5.0';
+const VERSION='1.5.1';
 const KEY='pressaoMode.v1';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -712,7 +713,8 @@ ACT.tadd=b=>{if(!T||T.fired)return;const s=+b.dataset.s;T.end=Math.max(Date.now(
 ACT.tskip=()=>stopRest();
 
 /* ---------- render ---------- */
-const VIEWS={hoje:vHoje,treino:()=>S.active?vSession():vPlan(),agenda:vAgenda,evolucao:vEvo,ajustes:vAjustes};
+let viewPlan=false;
+const VIEWS={hoje:vHoje,treino:()=>S.active&&!viewPlan?vSession():vPlan(),agenda:vAgenda,evolucao:vEvo,ajustes:vAjustes};
 function render(keep){ROs.forEach(r=>r.disconnect());ROs=[];POST=[];const y=window.scrollY;lastDay=today();
  $('#view').innerHTML=(VIEWS[tab]||vHoje)();POST.forEach(f=>{try{f()}catch(e){console.error(e)}});renderTabs();
  if(keep)window.scrollTo(0,y);wake(tab==='treino'&&!!S.active);maybePrompt()}
@@ -734,7 +736,7 @@ function vHoje(){const I=buildIndex(),t=today(),si=streakInfo(I),lvi=flameLevel(
  if(wk){if(comp)status=`<div class="status good">${flameSVG(lv)}Foguinho de hoje garantido. Mandou bem!</div>`;else{const f=[];if(!gd)f.push('academia');if(cm<CARDIO_GOAL)f.push(cm?`mais ${CARDIO_GOAL-cm} min de cardio`:`${CARDIO_GOAL} min de cardio`);status=`<div class="status">${ICON.flame}Falta ${f.join(' + ')} pro foguinho de hoje.</div>`}}
  else status=`<div class="status">${ICON.info}Fim de semana livre. ${si.st===0?'Academia + cardio hoje recomeça o foguinho no dia 1.':'Se fizer alguma coisa, registra aqui.'}</div>`;
  const gymA=gd?`<div class="act gym done" data-a="day" data-k="${t}"><div class="ic">${ICON.dumbbell}</div><div><b>Treino ${gd.wid} feito</b><span class="s">${WK[gd.wid].name}${gd.manual?'':` · ${plural(countDone(gd),'série','séries')}`}</span></div><div class="done-chip">${ICON.check}</div></div>`
-  :S.active?`<div class="act gym big-act"><div class="ic">${ICON.dumbbell}</div><div><b>Treino ${S.active.wid} em andamento</b><span class="s">${WK[S.active.wid].name} · ${countDone(S.active)}/${countTotal(S.active)} séries</span></div><button class="btn pri" data-tab="treino">${ICON.play}Continuar treino</button></div>`
+  :S.active?`<div class="act gym big-act"><div class="ic">${ICON.dumbbell}</div><div><b>Treino ${S.active.wid} em andamento</b><span class="s">${WK[S.active.wid].name} · ${countDone(S.active)}/${countTotal(S.active)} séries</span></div><button class="btn pri" data-a="resume">${ICON.play}Continuar treino</button></div>`
   :`<div class="act gym big-act"><div class="ic">${ICON.dumbbell}</div><div><b>Treino ${nw.id} · ${nw.name}</b><span class="s">${slotsOf(nw.id).length} exercícios · uns 40 min${adapting()?' · adaptação: 2 séries':''}</span></div><button class="btn pri" data-a="start" data-w="${nw.id}">${ICON.play}Começar treino ${nw.id}</button></div>`;
  const cs=d?d.cardio:[],cOk=cm>=CARDIO_GOAL;
  const cardioA=`<div class="act cardio${cOk?' done':''}"><div class="ic">${ICON.pulse}</div><div><b>Cardio${cm?` · ${cm} min`:''}</b><span class="s">${cs.length?cs.map(c=>cardioTxt(c,true)).join(' + '):`${CARDIO_GOAL} min de bike, esteira ou escada`}</span></div>${cOk?`<button class="done-chip" data-a="cardio" aria-label="Adicionar mais cardio">${ICON.check}</button>`:`<button class="btn sm" data-a="cardio">${cm?'Mais':'Registrar'}</button>`}</div>`;
@@ -797,8 +799,8 @@ ACT.tip=b=>{const t=$('#tip-'+b.dataset.i);if(t)t.hidden=!t.hidden};
 ACT.knee=b=>{const i=+b.dataset.i,it=S.active.items[i];it.knee=!it.knee;save();refreshItem(i);if(it.knee)toast('Anotado. Na próxima, sem aumento de carga aqui. Se doer, para o exercício.',{icon:'alert',ms:3800})};
 ACT.addset=b=>{const i=+b.dataset.i,it=S.active.items[i],l=it.sets[it.sets.length-1]||{kg:it.sg.kg,reps:it.sg.reps};it.sets.push({kg:l.kg,reps:l.reps,done:false});OPENED.add(i);save();refreshItem(i)};
 ACT.rmset=b=>{const i=+b.dataset.i,it=S.active.items[i];if(it.sets.length>1&&!it.sets[it.sets.length-1].done){it.sets.pop();save();refreshItem(i)}};
-function startSession(wid){const w=WK[wid];S.active={id:uid(),date:today(),wid,t0:Date.now(),done:false,items:slotsOf(wid).map(sl=>makeItem(sl,exFor(sl))),xslots:[]};OPENED.clear();CLOSED.clear();save(true);closeSheet();unlockAudio();go('treino')}
-ACT.start=b=>{const w=b.dataset.w;if(S.active){go('treino');return}const n=nextWid();
+function startSession(wid){viewPlan=false;const w=WK[wid];S.active={id:uid(),date:today(),wid,t0:Date.now(),done:false,items:slotsOf(wid).map(sl=>makeItem(sl,exFor(sl))),xslots:[]};OPENED.clear();CLOSED.clear();save(true);closeSheet();unlockAudio();go('treino')}
+ACT.start=b=>{const w=b.dataset.w;if(S.active){if(w===S.active.wid){ACT.resume();return}const a=S.active.wid;sheet(`<h3>Treino ${a} em andamento</h3><p>Você já começou o <b>${a} · ${WK[a].name}</b> (${countDone(S.active)}/${countTotal(S.active)} séries). Quer continuar ele ou trocar pelo ${w}?</p><button class="btn pri block" data-a="resume">Continuar treino ${a}</button><button class="btn danger block" data-a="startnew" data-w="${w}" data-confirm="Toca de novo pra descartar o ${a}">Descartar o ${a} e começar o ${w}</button>`);return}const n=nextWid();
  if(w!==n&&!b.dataset.force){sheet(`<h3>Fazer o treino ${w}?</h3><p>O próximo da sequência é o <b>${n} · ${WK[n].name}</b>. Se fizer o ${w} agora, a sequência continua a partir dele.</p><button class="btn pri block" data-a="start" data-w="${w}" data-force="1">Fazer o ${w} · ${WK[w].name}</button><button class="btn block" data-a="start" data-w="${n}">Fazer o ${n} (sequência)</button>`);return}
  startSession(w)};
 ACT.finish=()=>{const s=S.active;if(!s)return;const dn=countDone(s),tot=countTotal(s);
@@ -806,7 +808,7 @@ ACT.finish=()=>{const s=S.active;if(!s)return;const dn=countDone(s),tot=countTot
  if(dn<tot){sheet(`<h3>Finalizar treino?</h3><p>Ficaram ${plural(tot-dn,'série','séries')} sem marcar. Tudo bem: o que você fez fica salvo e a progressão leva isso em conta.</p><button class="btn pri block" data-a="fingo">Finalizar assim mesmo</button><button class="btn block" data-a="close">Voltar pro treino</button>`);return}
  finishGo()};
 ACT.fingo=()=>finishGo();
-function finishGo(){const s=S.active;if(!s)return;closeSheet();s.done=true;s.t1=Date.now();s.recs=sessionRecords(s);delete s.rest;
+function finishGo(){const s=S.active;if(!s)return;viewPlan=false;closeSheet();s.done=true;s.t1=Date.now();s.recs=sessionRecords(s);delete s.rest;
  for(const it of s.items)delete it.sg;
  withStreak(()=>{S.sessions.push(s);S.active=null;save(true)});stopRest();OPENED.clear();CLOSED.clear();wake(false);
  const mins=Math.max(1,Math.round((s.t1-s.t0)/60000)),vol=volume(s);tab='hoje';render();window.scrollTo(0,0);
@@ -814,8 +816,10 @@ function finishGo(){const s=S.active;if(!s)return;closeSheet();s.done=true;s.t1=
  <div class="sum-l"><div><span>Tempo</span><b class="num">${mins} min</b></div><div><span>Séries feitas</span><b class="num">${countDone(s)}</b></div><div><span>Volume levantado</span><b class="num">${Math.round(vol).toLocaleString('pt-BR')} kg</b></div></div>
  ${s.recs.length?s.recs.map(r=>`<div class="pr">${ICON.trophy}<span>Recorde · ${r.text}</span></div>`).join('')+'<div style="height:10px"></div>':''}
  <button class="btn pri block" data-a="cardio">${ICON.pulse}Registrar cardio</button><button class="btn block" data-a="copys" data-id="${s.id}">${ICON.copy}Copiar resumo pro Claude</button><button class="btn ghost block" data-a="close">Fechar</button>`),120)}
-ACT.discard=()=>{S.active=null;save(true);stopRest();OPENED.clear();CLOSED.clear();closeSheet();render();toast('Treino descartado',{icon:'x'})};
-ACT.leave=()=>{save(true);go('hoje');toast('Treino pausado. Toca em “Continuar treino” pra voltar.',{icon:'info',ms:3400})};
+ACT.discard=()=>{viewPlan=false;S.active=null;save(true);stopRest();OPENED.clear();CLOSED.clear();closeSheet();render();toast('Treino descartado',{icon:'x'})};
+ACT.leave=()=>{save(true);viewPlan=true;go('treino');toast(`Treino ${S.active.wid} pausado. Toca em “Continuar” pra voltar.`,{icon:'info',ms:3000})};
+ACT.resume=()=>{viewPlan=false;go('treino')};
+ACT.startnew=b=>{S.active=null;stopRest();startSession(b.dataset.w)};
 ACT.smenu=()=>sheet(`<h3>Opções do treino</h3><p>Começou o treino errado ou sem querer? Descarta e começa outro pelo plano.</p><button class="btn danger block" data-a="discard" data-confirm="Toca de novo pra descartar">${ICON.trash}Descartar este treino</button><button class="btn block" data-a="close">Voltar</button>`);
 
 /* troca de exercício */
@@ -870,7 +874,8 @@ ACT.rmslot=b=>{const id=b.dataset.s,sl=SLOT[id];if(!sl||!sl.extra)return;S.extra
 function wkHTML(w,isNext){return `<details class="wk${isNext?' next':''}"${isNext?' open':''}><summary><span class="wk-l">${w.id}</span><span class="ex-t"><b>${w.name}${isNext?'<span class="tag">próximo</span>':''}</b><span>${slotsOf(w.id).length} exercícios · ${slotsOf(w.id).reduce((a,s)=>a+plannedSets(s),0)} séries</span></span>${ICON.chevD}</summary><div class="wk-b">
  ${slotsOf(w.id).map(sl=>{const id=exFor(sl),e=EX[id],b=best(id);return `<div class="pl"><b>${e.n}${sl.main?'<span class="tag">principal</span>':''}${sl.extra?'<span class="tag">extra</span>':''}</b><span class="pl-b">${sl.extra?`<button class="btn sm ghost" data-a="rmslot" data-s="${sl.id}" data-confirm="Tirar?" aria-label="Tirar ${e.n} do treino">${ICON.trash}</button>`:''}<button class="btn sm ghost" data-a="pswap" data-s="${sl.id}" aria-label="Trocar ${e.n}">${ICON.swap}</button></span><span>${plannedSets(sl)}×${repTxt(sl.r,e)} · ${sl.rest}s${b&&b.kg>0?` · melhor ${fmtKg(b.kg)} kg`:''}${S.swaps[sl.id]?' · fixado':''}</span></div>`}).join('')}
  <button class="btn sm ghost" style="margin-top:10px" data-a="addex" data-w="${w.id}">${ICON.plus}Adicionar exercício</button><button class="btn${isNext?' pri':''} block" style="margin-top:12px" data-a="start" data-w="${w.id}">${ICON.play}Começar treino ${w.id}</button></div></details>`}
-function vPlan(){const n=nextWid();return `<div class="hd"><div><div class="brand">${ICON.dumbbell}Plano</div><h1>Seus treinos</h1></div></div>
+function vPlan(){const n=nextWid(),A=S.active;return `<div class="hd"><div><div class="brand">${ICON.dumbbell}Plano</div><h1>Seus treinos</h1></div></div>
+ ${A?`<div class="ban">${ICON.dumbbell}<div><b>Treino ${A.wid} em andamento</b>${WK[A.wid].name} · ${countDone(A)}/${countTotal(A)} séries feitas</div><div class="acts-r"><button class="btn sm pri" data-a="resume">${ICON.play}Continuar treino ${A.wid}</button></div></div>`:''}
  <p class="muted small" style="margin:-6px 4px 14px">Sequência A → E, um por dia útil. Faltou um dia? O próximo treino espera por você, nada é pulado. Ombro cai duas vezes na semana (C e E) e abdômen três (A, C e E).</p>
  ${WORKOUTS.map(w=>wkHTML(w,w.id===n)).join('')}
  <div class="card"><h2>Rodízio de exercícios</h2><p class="muted small" style="margin:-4px 0 12px">Ciclo ${S.cycle+1}. Os acessórios mudam a cada 4 semanas pra não enjoar (próxima troca sugerida em ${fmtD(addDays(S.cycleStart,28))}). Os principais ficam fixos pra medir a evolução. Também dá pra trocar qualquer um no botão ${ICON.swap.replace('class="i"','class="i" style="width:14px;height:14px;vertical-align:-2px"')}.</p><button class="btn sm" data-a="rotate">${ICON.rotate}Variar agora</button></div>`}
