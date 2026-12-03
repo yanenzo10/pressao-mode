@@ -493,22 +493,30 @@ const ORDER=WORKOUTS.map(w=>w.id);
 const P=(d,extra='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${d}</svg>`;
 const FLAME_D='M12 1.8c1.1 3.4 4.9 5.6 6.1 9.6 1.5 4.7-1.7 10-6.1 10.4-4.7.5-8.4-2.9-8.4-7.6 0-2.8 1.4-4.6 2.8-5.9.3 2 1.3 3.2 2.6 3.7C8.6 8.4 10.3 5 12 1.8z';
 const FLAME_IN='M12.3 11.6c.6 2 3 3.2 3 5.7 0 2-1.5 3.5-3.4 3.5s-3.3-1.4-3.3-3.2c0-1.7 1-2.7 1.9-3.4.2 1 .7 1.7 1.4 1.9-.2-1.7-.1-3.1.4-4.5z';
-/* evolução do foguinho: a chama muda de cor conforme os dias seguidos */
+/* evolução do foguinho: cor, tamanho, formato e faíscas mudam com os dias seguidos */
+const FLAME_BIG='M12 1.3c1.5 3.1 4.4 4.8 5.2 8.1.5-1.3.4-2.8-.1-4.1 2.8 2.1 4.5 5.3 4.3 8.9-.3 5-4.4 8.6-9.3 8.6-4.9 0-8.9-3.6-9.2-8.4-.2-3.2 1.3-6.1 3.8-8-.3 1.6 0 3.2.9 4.4.2-4.1 2.4-7.3 4.4-9.5z';
+const FLAME_BIG_IN='M12.2 10.2c1 2.5 3.7 3.7 3.7 6.7 0 2.4-1.7 4.2-3.9 4.2s-3.9-1.7-3.9-3.9c0-1.6.9-2.8 1.8-3.7.2 1.1.8 1.9 1.6 2.2-.2-2 0-3.9.7-5.5z';
+const SPARK_POS=[[3.2,5.5,.55],[20.8,3.8,.45],[22,9.2,.38],[1.8,11,.4],[6,1.8,.35]];
 const FLAMES=[
- {min:0,id:'apagado',n:'Apagado',c1:'#4a515c',c2:'#2a2f38',in:'#5a616d',glow:'rgba(0,0,0,0)',bg:'var(--s2)'},
- {min:1,id:'faisca',n:'Faísca',c1:'#ffb04a',c2:'#e2351a',in:'#ffe2a8',glow:'rgba(255,106,43,.55)',bg:'rgba(255,106,43,.14)'},
- {min:5,id:'brasa',n:'Brasa',c1:'#ff7a5c',c2:'#b3121a',in:'#ffc9b5',glow:'rgba(230,40,30,.6)',bg:'rgba(230,40,30,.16)'},
- {min:10,id:'dourada',n:'Chama dourada',c1:'#fff3a0',c2:'#f0a500',in:'#fffbe6',glow:'rgba(255,200,40,.6)',bg:'rgba(255,200,40,.14)'},
- {min:20,id:'azul',n:'Chama azul',c1:'#c8eeff',c2:'#1f7ae0',in:'#ffffff',glow:'rgba(60,150,255,.65)',bg:'rgba(60,150,255,.16)'},
- {min:30,id:'roxa',n:'Chama roxa',c1:'#e6c2ff',c2:'#7b2ff7',in:'#faf0ff',glow:'rgba(150,70,255,.65)',bg:'rgba(150,70,255,.16)'},
- {min:45,id:'esmeralda',n:'Chama esmeralda',c1:'#c2ffe0',c2:'#0fa968',in:'#f0fff7',glow:'rgba(20,200,120,.6)',bg:'rgba(20,200,120,.15)'},
- {min:60,id:'branca',n:'Chama branca',c1:'#ffffff',c2:'#a9bfd6',in:'#ffffff',glow:'rgba(220,235,255,.75)',bg:'rgba(220,235,255,.14)'},
- {min:80,id:'lendaria',n:'Chama lendária',rainbow:1,in:'#ffffff',glow:'rgba(255,120,220,.6)',bg:'rgba(180,90,255,.16)'}
+ {min:0,id:'apagado',n:'Apagado',g:['#4a515c','#2a2f38'],in:['#5a616d'],sh:'s',sc:.8,sp:0,glow:'rgba(0,0,0,0)',bg:'var(--s2)'},
+ {min:1,id:'faisca',n:'Faísca',g:['#ffb04a','#e2351a'],in:['#ffe2a8'],sh:'s',sc:.72,sp:0,glow:'rgba(255,106,43,.5)',bg:'rgba(255,106,43,.12)'},
+ {min:5,id:'brasa',n:'Brasa',g:['#ff7a5c','#b3121a'],in:['#ffc9b5'],sh:'s',sc:.82,sp:0,glow:'rgba(230,40,30,.55)',bg:'rgba(230,40,30,.14)'},
+ {min:10,id:'dourada',n:'Chama dourada',g:['#fff3a0','#f0a500'],in:['#fffbe6'],sh:'s',sc:.92,sp:0,glow:'rgba(255,200,40,.6)',bg:'rgba(255,200,40,.14)'},
+ {min:15,id:'azul',n:'Chama azul',g:['#c8eeff','#1f7ae0'],in:['#ffffff'],sh:'s',sc:1,sp:2,spc:'#9fd3ff',glow:'rgba(60,150,255,.65)',bg:'rgba(60,150,255,.16)'},
+ {min:20,id:'roxa',n:'Chama roxa',g:['#e6c2ff','#7b2ff7'],in:['#faf0ff'],sh:'b',sc:.88,sp:2,spc:'#d6b0ff',glow:'rgba(150,70,255,.65)',bg:'rgba(150,70,255,.16)'},
+ {min:30,id:'esmeralda',n:'Chama esmeralda',g:['#c2ffe0','#0fa968'],in:['#f0fff7'],sh:'b',sc:.94,sp:3,spc:'#a8ffd5',glow:'rgba(20,200,120,.6)',bg:'rgba(20,200,120,.15)'},
+ {min:40,id:'fenix',n:'Fênix',g:['#fff3a0','#ff7a1a','#b0101a'],in:['#ffffff','#ffd36b'],sh:'b',sc:1,sp:5,spc:'#ffb04a',glow:'rgba(255,110,30,.75)',bg:'rgba(255,110,30,.16)'},
+ {min:50,id:'supernova',n:'Supernova',g:['#ffffff','#9fd3ff','#2b4bff'],in:['#ffffff','#e3f3ff'],sh:'b',sc:1,sp:5,spc:'#cfe9ff',glow:'rgba(90,150,255,.8)',bg:'rgba(90,150,255,.16)'},
+ {min:65,id:'sangue',n:'Chama de sangue',g:['#ff5a5a','#c0102a','#5a0010'],in:['#fff1b0','#ffb020'],sh:'b',sc:1,sp:5,spc:'#ffcf5a',st:'#ffcf5a',glow:'rgba(220,20,40,.7)',bg:'rgba(220,20,40,.15)'},
+ {min:80,id:'negra',n:'Chama negra',g:['#3a3a3a','#050505'],in:['#fff1b0','#f0a500'],sh:'b',sc:1,sp:5,spc:'#f5c542',st:'#f5c542',glow:'rgba(245,197,66,.6)',bg:'rgba(245,197,66,.12)',lenda:1}
 ];
 const flameLevel=st=>{let i=0;FLAMES.forEach((f,j)=>{if(st>=f.min)i=j});return i};
-function flameSVG(lv,size){const id='fg-'+lv.id,stops=lv.rainbow?['#ff4d4d','#ffb020','#ffe84d','#3ddc84','#3da5ff','#a35cff'].map((c,i,a)=>`<stop offset="${(i/(a.length-1)).toFixed(2)}" stop-color="${c}"/>`).join(''):`<stop offset="0" stop-color="${lv.c1}"/><stop offset="1" stop-color="${lv.c2}"/>`;
- const anim=lv.rainbow?'<animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="6s" repeatCount="indefinite"/>':'';
- return `<svg class="i fl" viewBox="0 0 24 24" aria-hidden="true"${size?` style="width:${size}px;height:${size}px"`:''}><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops}${anim}</linearGradient></defs><path d="${FLAME_D}" fill="url(#${id})"/><path d="${FLAME_IN}" fill="${lv.in}"/></svg>`}
+const stops=a=>a.map((c,i)=>`<stop offset="${a.length>1?(i/(a.length-1)).toFixed(2):0}" stop-color="${c}"/>`).join('');
+function flameSVG(lv,size){const o='fo-'+lv.id,ii='fi-'+lv.id,big=lv.sh==='b',d=big?FLAME_BIG:FLAME_D,di=big?FLAME_BIG_IN:FLAME_IN;
+ const sp=SPARK_POS.slice(0,lv.sp||0).map(([x,y,r],k)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${lv.spc}"><animate attributeName="opacity" values=".2;1;.2" dur="${(1.6+k*.35).toFixed(2)}s" begin="${(k*.3).toFixed(2)}s" repeatCount="indefinite"/></circle>`).join('');
+ const stroke=lv.st?` stroke="${lv.st}" stroke-width="${(.55/lv.sc).toFixed(2)}" stroke-linejoin="round"`:'';
+ const pulse=lv.lenda?`<animate attributeName="stroke-opacity" values=".55;1;.55" dur="2.4s" repeatCount="indefinite"/>`:'';
+ return `<svg class="i fl" viewBox="0 0 24 24" aria-hidden="true"${size?` style="width:${size}px;height:${size}px"`:''}><defs><linearGradient id="${o}" x1="0" y1="0" x2="0" y2="1">${stops(lv.g)}</linearGradient><linearGradient id="${ii}" x1="0" y1="0" x2="0" y2="1">${stops(lv.in)}</linearGradient></defs>${sp}<g transform="translate(12 13) scale(${lv.sc}) translate(-12 -13)"><path d="${d}" fill="url(#${o})"${stroke}>${pulse}</path><path d="${di}" fill="url(#${ii})"/></g></svg>`}
 const ICON={
  flame:`<svg class="i fl" viewBox="0 0 24 24" aria-hidden="true"><path d="${FLAME_D}" fill="currentColor"/><path d="${FLAME_IN}" fill="var(--flame-in,#ffd29a)"/></svg>`,
  shield:P('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'),
@@ -544,7 +552,7 @@ const ICON={
 
 /* ===== Pressão Mode · estado e regras ===== */
 'use strict';
-const VERSION='1.5.5';
+const VERSION='1.6.0';
 const KEY='pressaoMode.v1';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -700,7 +708,7 @@ const pickDate=()=>{const v=($('#fdate')||{}).value;return v&&/^\d{4}-\d\d-\d\d$
 function withStreak(fn){const b=streakInfo(buildIndex()).st;fn();const a=streakInfo(buildIndex());if(a.st<=b)return;const lb=flameLevel(b),la=flameLevel(a.st),lv=FLAMES[la];
  if(la>lb&&la>1)setTimeout(()=>levelUp(la),450);else setTimeout(()=>toast(`Foguinho aceso: ${plural(a.st,'dia','dias')}!${a.st%15===0&&a.res>0?' Ganhou 1 restaurar.':''}`,{svg:flameSVG(lv),gold:true,ms:3600}),400)}
 function levelUp(i){const lv=FLAMES[i],nx=FLAMES[i+1];sheet(`<div class="flame on big-fl" style="--fglow:${lv.glow};background:${lv.bg};margin:8px auto 14px">${flameSVG(lv)}</div><h3 style="text-align:center">Seu foguinho evoluiu!</h3><p style="text-align:center">${plural(lv.min,'dia','dias')} seguidos e agora ele é <b>${lv.n}</b>.${nx?` A próxima evolução é a <b>${nx.n}</b>, com ${nx.min} dias.`:' Esse é o nível máximo. Lenda!'}</p><button class="btn pri block" data-a="close">Bora!</button><button class="btn ghost block" data-a="flames">Ver todas as chamas</button>`)}
-ACT.flames=()=>{const si=streakInfo(buildIndex()),cur=flameLevel(si.st);sheet(`<h3>Evolução do foguinho</h3><p>A chama muda conforme seus dias seguidos de academia + cardio. Se a sequência zerar, ela volta pra Faísca, mas as que você já desbloqueou ficam na coleção.</p><div class="flist">${FLAMES.slice(1).map((f,k)=>{const i=k+1,un=si.best>=f.min,on=i===cur;return `<div class="fl-row${on?' on':''}${un?'':' lock'}"><span class="fl-ic" style="background:${un?f.bg:'var(--s2)'}">${un?flameSVG(f):flameSVG(FLAMES[0])}</span><span><b>${f.n}</b><span>${f.min===1?'1º dia':`${f.min} dias seguidos`}</span></span><em>${on?'Atual':un?'Desbloqueada':`Faltam ${f.min-si.st}`}</em></div>`}).join('')}</div><button class="btn block" style="margin-top:14px" data-a="close">Fechar</button>`)};
+ACT.flames=()=>{const si=streakInfo(buildIndex()),cur=flameLevel(si.st);sheet(`<h3>Evolução do foguinho</h3><p>A chama muda conforme seus dias seguidos de academia + cardio. Se a sequência zerar, ela volta pra Faísca, mas as que você já desbloqueou ficam na coleção.</p><div class="flist">${FLAMES.slice(1).map((f,k)=>{const i=k+1,un=si.best>=f.min,on=i===cur;return `<div class="fl-row${on?' on':''}${un?'':' lock'}"><span class="fl-ic" style="background:${un?f.bg:'var(--s2)'}">${un?flameSVG(f):flameSVG(Object.assign({},f,{id:'lk-'+f.id,g:['#4a515c','#2a2f38'],in:['#5a616d'],sp:0,st:null,lenda:0}))}</span><span><b>${f.n}</b><span>${f.min===1?'1º dia':`${f.min} dias seguidos`}</span></span><em>${on?'Atual':un?'Desbloqueada':`Faltam ${f.min-si.st}`}</em></div>`}).join('')}</div><button class="btn block" style="margin-top:14px" data-a="close">Fechar</button>`)};
 
 /* ---------- áudio, tela acesa ---------- */
 let AC=null,WL=null;
