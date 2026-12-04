@@ -366,6 +366,11 @@ ol.steps b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:700px){#view{padding-left:24px;padding-right:24px}.sprog{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
 
+.crt{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--ink);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+.crt:first-of-type{margin-top:2px}
+.crt .i{width:15px;height:15px;color:#f5c451}
+.crd{font-size:12px;font-weight:500;color:var(--ink3,var(--ink2));margin-left:8px}
+
 </style>
 </head>
 <body>
@@ -554,7 +559,7 @@ const ICON={
 
 /* ===== Pressão Mode · estado e regras ===== */
 'use strict';
-const VERSION='1.7.1';
+const VERSION='1.8.0';
 const KEY='pressaoMode.v1';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -659,6 +664,11 @@ function buildIndex(){const I={};const g=k=>I[k]||(I[k]={gym:[],cardio:[],jj:[],
  for(const j of S.jj)g(j.date).jj.push(j);for(const m of S.mt)g(m.date).mt.push(m);for(const w of S.weights)g(w.date).w.push(w);return I}
 const cardioMin=d=>d?d.cardio.reduce((a,c)=>a+(+c.min||0),0):0;
 const cardioTxt=(c,short)=>`${CT[c.type]||c.type} ${c.min} min${c.km?` · ${fmtKg(c.km)} km`:''}${c.kcal?` · ${Math.round(c.kcal)} kcal`:''}${c.spd&&(!short||!c.km)?` · vel. ${fmtKg(c.spd)}`:''}`;
+/* recordes do cardio, separados por aparelho */
+const CREC=[['min','Mais tempo',v=>`${v} min`],['km','Mais distância',v=>`${fmtKg(v)} km`],['kcal','Mais calorias',v=>`${Math.round(v)} kcal`],['kmh','Média mais rápida',v=>`${fmtKg(v)} km/h`]];
+const cVal=(c,f)=>f==='kmh'?(c.km>0&&c.min>=10?r1(c.km/c.min*60):0):(+c[f]||0);
+function cardioBest(type,skip){const b={};for(const c of S.cardio){if(c.type!==type||c.id===skip)continue;for(const [f] of CREC){const v=cVal(c,f);if(v>0&&(!b[f]||v>b[f].v||(v===b[f].v&&c.date<b[f].date)))b[f]={v,date:c.date,id:c.id}}}return b}
+function cardioRecs(c){if(!S.cardio.some(x=>x.type===c.type&&x.id!==c.id))return[];const b=cardioBest(c.type,c.id),out=[];for(const [f,l,fm] of CREC){const v=cVal(c,f);if(v>0&&b[f]&&v>b[f].v)out.push({f,l,text:fm(v)})}return out}
 const complete=(I,k)=>{const d=I[k];return !!d&&d.gym.length>0&&cardioMin(d)>=CARDIO_GOAL};
 function streakInfo(I){const t=today(),R=new Set(S.streak.restored),A=new Set(S.streak.acked);let st=0,res=0,best=0,pending=null;
  const start=S.start<t?S.start:t;
@@ -922,7 +932,7 @@ ACT.delcardio=b=>{const c=S.cardio.find(x=>x.id===b.dataset.id);if(!c)return;S.c
 ACT.ctype=b=>segPick(b,'type');
 ACT.savecardio=()=>{const k=pickDate(),min=Math.round(num($('#cmin').value)||0);if(min<=0){toast('Coloca quantos minutos',{icon:'info'});return}const spd=num($('#cspd').value),km=num($('#ckm').value),kcal=num($('#ckcal').value);
  const c={id:SH.edit||uid(),date:k,type:SH.type,min,km:km>0?r1(km):null,kcal:kcal>0?Math.round(kcal):null,spd:spd>0?spd:null};
- withStreak(()=>{if(SH.edit)S.cardio=S.cardio.map(x=>x.id===c.id?c:x);else S.cardio.push(c);save(true)});closeSheet();render(true);toast(`${SH.edit?'Cardio atualizado':'Cardio salvo'}: ${cardioTxt(c,true)}`,{icon:'pulse'})};
+ const recs=cardioRecs(c);withStreak(()=>{if(SH.edit)S.cardio=S.cardio.map(x=>x.id===c.id?c:x);else S.cardio.push(c);save(true)});closeSheet();render(true);if(recs.length)toast(`Recorde na ${CT[c.type].toLowerCase()}! ${recs.map(r=>r.text).join(' · ')}`,{icon:'trophy',gold:true,ms:4500});else toast(`${SH.edit?'Cardio atualizado':'Cardio salvo'}: ${cardioTxt(c,true)}`,{icon:'pulse'})};
 function drawChips(){const c=$('#chips');if(!c)return;c.innerHTML=SH.rolas.map((r,j)=>`<button class="chip ${r}" data-a="rolax" data-j="${j}" aria-label="Remover rola ${j+1}">${j+1}. ${RL[r]}${ICON.x}</button>`).join('');const n=SH.rolas.length;$('#rsum').textContent=n?`${plural(n,'rola','rolas')} · uns ${n*5} min de luta`:'Nenhum rola ainda'}
 ACT.jj=b=>{const k=b&&b.dataset.k||today();SH={k,rolas:[],full:'1'};sheet(`<h3>Registrar jiu-jitsu</h3>${dateFld(k)}<div class="fld"><span>Fez o treino todo?</span><div class="seg" style="margin:0"><button data-a="jfull" data-v="1" class="on">Sim, completo</button><button data-a="jfull" data-v="0">Só uma parte</button></div></div>
  <div class="fld"><span>Rolas: toca uma vez pra cada luta</span><div class="rola-btns"><button data-a="rola" data-v="leve">Leve<small>sem muito esforço</small></button><button data-a="rola" data-v="medio">Médio<small>esforço normal</small></button><button data-a="rola" data-v="pesado">Pesado<small>graduado ou pesado</small></button></div><div class="chips" id="chips"></div><div class="tiny" id="rsum">Nenhum rola ainda</div></div><button class="btn pri block" data-a="savejj">Salvar jiu-jitsu</button>`)};
@@ -1016,7 +1026,9 @@ function evoResumo(){const pre=evoM+'-',sess=doneSessions().filter(s=>s.date.sta
  <div class="card" style="margin-top:12px"><h2>Treinos por grupo muscular</h2>${Object.keys(GL).map(g=>hbar(GL[g],gc[g]||0,gMax)).join('')}${sess.length?'':'<p class="tiny" style="margin:10px 0 0">Ainda sem treinos neste mês.</p>'}</div>
  <div class="card"><h2>Exercícios mais feitos</h2>${eTop.length?eTop.map(([k,n])=>hbar2(EX[k].n,n,eMax)).join(''):'<p class="tiny" style="margin:0">Aparece aqui depois dos primeiros treinos.</p>'}</div>
  <div class="card"><h2>Rolas no jiu-jitsu</h2>${hbar('Leve',rc('leve'),rMax,'var(--c-jj)')}${hbar('Médio',rc('medio'),rMax,'var(--c-jj)')}${hbar('Pesado',rc('pesado'),rMax,'var(--c-jj)')}<p class="tiny" style="margin:10px 0 0">${jj.length?`${jj.filter(j=>j.full).length} de ${jj.length} treinos completos · uns ${rol.length*5} min de luta`:'Nenhum treino de jiu-jitsu neste mês ainda.'}</p></div>
- <div class="card"><h2>Cardio por tipo (min)</h2>${Object.keys(CT).map(t=>hbar(CT[t],ct(t),cMax,'var(--c-cardio)')).join('')}<p class="tiny" style="margin:10px 0 0">${cd.length?`No mês: ${cmin} min${ckm?` · ${fmtKg(ckm)} km`:''}${ckc?` · ${ckc.toLocaleString('pt-BR')} kcal`:''}`:'Nenhum cardio neste mês ainda.'}</p></div>`}
+ <div class="card"><h2>Cardio por tipo (min)</h2>${Object.keys(CT).map(t=>hbar(CT[t],ct(t),cMax,'var(--c-cardio)')).join('')}<p class="tiny" style="margin:10px 0 0">${cd.length?`No mês: ${cmin} min${ckm?` · ${fmtKg(ckm)} km`:''}${ckc?` · ${ckc.toLocaleString('pt-BR')} kcal`:''}`:'Nenhum cardio neste mês ainda.'}</p></div>${cardioRecCard()}`}
+function cardioRecCard(){const ts=Object.keys(CT).filter(t=>S.cardio.some(c=>c.type===t));if(!ts.length)return'';
+ return `<div class="card"><h2>Recordes do cardio</h2>${ts.map(t=>{const b=cardioBest(t),rows=CREC.filter(([f])=>b[f]).map(([f,l,fm])=>`<div><span>${l}</span><b class="num">${fm(b[f].v)}<small class="crd">${fmtD(b[f].date)}</small></b></div>`).join('');return `<div class="crt">${ICON.trophy}${CT[t]}</div><div class="lst">${rows}</div>`}).join('')}<p class="tiny" style="margin:10px 0 0">Desde o começo, separado por aparelho. Quando bater um, aparece na hora.</p></div>`}
 function evoCargas(){const exs=[...new Set(doneSessions().flatMap(s=>(s.items||[]).filter(it=>it.sets.some(x=>x.done)).map(it=>it.ex)))];
  if(!exs.length)return `<div class="card"><p class="empty">Faz o primeiro treino pra ver a evolução das cargas aqui.</p></div>`;
  if(!evoEx||!exs.includes(evoEx))evoEx=exs[0];const e=EX[evoEx],h=hist(evoEx),b=best(evoEx),useReps=e.tm||(e.bw&&!(b&&b.kg>0));
