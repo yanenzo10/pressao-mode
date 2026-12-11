@@ -456,29 +456,23 @@ const WORKOUTS=[
   {id:'A1',alts:['supino_reto_barra','supino_reto_maquina','supino_reto_halter'],sets:3,r:[8,12],rest:120,main:1},
   {id:'A2',alts:['supino_incl_halter','supino_incl_maquina','supino_incl_barra'],sets:3,r:[8,12],rest:75},
   {id:'A3',alts:['crucifixo_maquina','crossover','crucifixo_halter'],sets:3,r:[12,15],rest:60},
-  {id:'A4',alts:['elev_lateral_halter','elev_lateral_polia','elev_lateral_maquina'],sets:3,r:[12,15],rest:45},
   {id:'A5',alts:['triceps_corda','triceps_barra'],sets:3,r:[10,12],rest:60,main:1},
-  {id:'A6',alts:['triceps_frances','triceps_testa','triceps_maquina'],sets:3,r:[10,12],rest:60},
-  {id:'A7',alts:['abd_polia','abd_maquina','abd_supra_peso'],sets:3,r:[12,15],rest:45}]},
+  {id:'A6',alts:['triceps_frances','triceps_testa','triceps_maquina'],sets:3,r:[10,12],rest:60}]},
  {id:'B',name:'Costas e Bíceps',slots:[
   {id:'B1',alts:['puxada_frente','puxada_neutra'],sets:3,r:[8,12],rest:120,main:1},
   {id:'B2',alts:['remada_baixa','remada_maquina','remada_curvada'],sets:3,r:[8,12],rest:75},
-  {id:'B3',alts:['remada_unilateral','pulldown_braco_reto'],sets:3,r:[10,12],rest:60},
   {id:'B4',alts:['crucifixo_inverso','crucifixo_inverso_halter','face_pull'],sets:3,r:[12,15],rest:60},
   {id:'B5',alts:['rosca_direta','rosca_w'],sets:3,r:[8,12],rest:60,main:1},
   {id:'B6',alts:['rosca_martelo','rosca_alternada','rosca_inclinada'],sets:3,r:[10,12],rest:60}]},
  {id:'C',name:'Ombro e Abdômen',slots:[
   {id:'C1',alts:['desenv_halter','desenv_maquina','arnold'],sets:3,r:[8,12],rest:120,main:1},
   {id:'C2',alts:['elev_lateral_halter'],sets:4,r:[12,15],rest:45,main:1},
-  {id:'C3',alts:['elev_lateral_polia','elev_lateral_maquina','elev_lateral_sentado'],sets:3,r:[12,15],rest:45},
   {id:'C4',alts:['face_pull','crucifixo_inverso','crucifixo_inverso_halter'],sets:3,r:[12,15],rest:60},
   {id:'C5',alts:['abd_polia','abd_maquina','abd_supra_peso'],sets:3,r:[10,15],rest:45,main:1},
-  {id:'C6',alts:['elev_pernas_paralela','abd_infra_banco'],sets:3,r:[10,15],rest:45},
-  {id:'C7',alts:['prancha','prancha_lateral'],sets:3,r:[30,45],rest:45}]},
+  {id:'C6',alts:['elev_pernas_paralela','abd_infra_banco'],sets:3,r:[10,15],rest:45}]},
  {id:'D',name:'Pernas e Panturrilha',slots:[
   {id:'D1',alts:['leg_press','leg_horizontal'],sets:3,r:[10,12],rest:120,main:1},
   {id:'D2',alts:['flexora_sentada','flexora_deitada'],sets:3,r:[10,12],rest:60},
-  {id:'D3',alts:['stiff_halter','stiff_barra','elevacao_pelvica'],sets:3,r:[10,12],rest:75},
   {id:'D4',alts:['extensora','abdutora'],sets:3,r:[12,15],rest:60},
   {id:'D5',alts:['pant_pe_maquina','pant_leg'],sets:4,r:[12,15],rest:45,main:1},
   {id:'D6',alts:['pant_sentado'],sets:3,r:[15,20],rest:45}]},
@@ -487,8 +481,6 @@ const WORKOUTS=[
   {id:'E2',alts:['elev_lateral_halter'],sets:4,r:[12,15],rest:45,main:1},
   {id:'E3',alts:['rosca_scott','rosca_alternada','rosca_polia'],sets:3,r:[10,12],rest:60},
   {id:'E4',alts:['triceps_barra','triceps_maquina','triceps_corda'],sets:3,r:[10,12],rest:60},
-  {id:'E5',alts:['rosca_inclinada','rosca_martelo'],sets:3,r:[10,12],rest:60},
-  {id:'E6',alts:['triceps_coice','triceps_frances'],sets:3,r:[10,12],rest:60},
   {id:'E7',alts:['elev_pernas_paralela','abd_infra_banco','abd_maquina'],sets:3,r:[12,15],rest:45}]}
 ];
 const WK={};WORKOUTS.forEach(w=>{WK[w.id]=w;w.slots.forEach(s=>s.w=w.id)});
@@ -559,7 +551,7 @@ const ICON={
 
 /* ===== Pressão Mode · estado e regras ===== */
 'use strict';
-const VERSION='1.8.1';
+const VERSION='1.9.0';
 const KEY='pressaoMode.v1';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
