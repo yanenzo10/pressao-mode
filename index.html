@@ -559,7 +559,7 @@ const ICON={
 
 /* ===== Pressão Mode · estado e regras ===== */
 'use strict';
-const VERSION='1.8.0';
+const VERSION='1.8.1';
 const KEY='pressaoMode.v1';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -591,11 +591,11 @@ const STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(d
 /* ---------- estado ---------- */
 function fresh(){return{v:1,start:today(),created:Date.now(),sessions:[],active:null,cardio:[],jj:[],mt:[],
  weights:[{id:'w0',date:'2026-12-01',kg:87.5}],swaps:{},cycle:0,cycleStart:today(),cycleSnooze:null,
- streak:{restored:[],acked:[]},settings:{adapt:true,sound:true,theme:'gelo',themeV:2},lastBackup:null,customEx:{},extraSlots:{}}}
+ streak:{restored:[],acked:[]},settings:{adapt:true,sound:true,theme:'gelo',themeV:2},lastBackup:null,customEx:{},extraSlots:{},nocardio:[]}}
 let S,memOnly=false;
 function migrate(o){const f=fresh();if(!o||typeof o!=='object')return f;const oldTV=(o.settings||{}).themeV;for(const k in f)if(o[k]===undefined)o[k]=f[k];
  o.streak=Object.assign(f.streak,o.streak||{});o.settings=Object.assign(f.settings,o.settings||{});
- for(const k of ['sessions','cardio','jj','mt','weights'])if(!Array.isArray(o[k]))o[k]=[];
+ for(const k of ['sessions','cardio','jj','mt','weights','nocardio'])if(!Array.isArray(o[k]))o[k]=[];
  if(oldTV!==2){o.settings.theme='gelo';o.settings.themeV=2}return o}
 function load(){try{const raw=localStorage.getItem(KEY);S=raw?migrate(JSON.parse(raw)):fresh();if(!raw)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){memOnly=true;S=S||fresh()}registerSlots()}
 /* exercícios criados pelo Yan e exercícios extras nos treinos */
@@ -669,7 +669,8 @@ const CREC=[['min','Mais tempo',v=>`${v} min`],['km','Mais distância',v=>`${fmt
 const cVal=(c,f)=>f==='kmh'?(c.km>0&&c.min>=10?r1(c.km/c.min*60):0):(+c[f]||0);
 function cardioBest(type,skip){const b={};for(const c of S.cardio){if(c.type!==type||c.id===skip)continue;for(const [f] of CREC){const v=cVal(c,f);if(v>0&&(!b[f]||v>b[f].v||(v===b[f].v&&c.date<b[f].date)))b[f]={v,date:c.date,id:c.id}}}return b}
 function cardioRecs(c){if(!S.cardio.some(x=>x.type===c.type&&x.id!==c.id))return[];const b=cardioBest(c.type,c.id),out=[];for(const [f,l,fm] of CREC){const v=cVal(c,f);if(v>0&&b[f]&&v>b[f].v)out.push({f,l,text:fm(v)})}return out}
-const complete=(I,k)=>{const d=I[k];return !!d&&d.gym.length>0&&cardioMin(d)>=CARDIO_GOAL};
+const noCardio=k=>S.nocardio.includes(k);
+const complete=(I,k)=>{const d=I[k];return !!d&&d.gym.length>0&&(cardioMin(d)>=CARDIO_GOAL||noCardio(k))};
 function streakInfo(I){const t=today(),R=new Set(S.streak.restored),A=new Set(S.streak.acked);let st=0,res=0,best=0,pending=null;
  const start=S.start<t?S.start:t;
  for(let k=start;k<=t;k=addDays(k,1)){const c=complete(I,k);
@@ -770,8 +771,8 @@ function vHoje(){const I=buildIndex(),t=today(),si=streakInfo(I),lvi=flameLevel(
  const doneA=gd?`<div class="act gym done" data-a="day" data-k="${t}"><div class="ic">${ICON.dumbbell}</div><div>${gt.length>1?`<b>${gt.length} treinos feitos</b><span class="s">${gt.map(s=>wLabel(s.wid)).join(' + ')}</span>`:`<b>${gd.wid==='L'?'Treino livre feito':`Treino ${gd.wid} feito`}</b><span class="s">${gd.wid==='L'?'Fora da sequência':WK[gd.wid].name}${gd.manual?'':` · ${plural(countDone(gd),'série','séries')}`}</span>`}</div><div class="done-chip">${ICON.check}</div>${more}</div>`:'';
  const gymA=S.active?`<div class="act gym big-act"><div class="ic">${ICON.dumbbell}</div><div><b>${wLabel(S.active.wid)} em andamento</b><span class="s">${S.active.wid==='L'?'Fora da sequência':WK[S.active.wid].name} · ${countDone(S.active)}/${countTotal(S.active)} séries</span></div><button class="btn pri" data-a="resume">${ICON.play}Continuar treino</button></div>`
   :gd?doneA:`<div class="act gym big-act"><div class="ic">${ICON.dumbbell}</div><div><b>Treino ${nw.id} · ${nw.name}</b><span class="s">${slotsOf(nw.id).length} exercícios · uns 40 min${adapting()?' · adaptação: 2 séries':''}</span></div><button class="btn pri" data-a="start" data-w="${nw.id}">${ICON.play}Começar treino ${nw.id}</button><button class="lnk livre-l" data-a="livre">Fiz outro treino hoje</button></div>`;
- const cs=d?d.cardio:[],cOk=cm>=CARDIO_GOAL;
- const cardioA=`<div class="act cardio${cOk?' done':''}"${cs.length?` data-a="cardiolist" role="button" tabindex="0" aria-label="Ver e editar cardio de hoje"`:''}><div class="ic">${ICON.pulse}</div><div><b>Cardio${cm?` · ${cm} min`:''}</b><span class="s">${cs.length?cs.map(c=>cardioTxt(c,true)).join(' + '):`${CARDIO_GOAL} min de bike, esteira ou escada`}</span></div>${cOk?`<div class="done-chip">${ICON.check}</div>`:cs.length?`<span class="btn sm">Completar</span>`:`<button class="btn sm" data-a="cardio">Registrar</button>`}</div>`;
+ const cs=d?d.cardio:[],cOk=cm>=CARDIO_GOAL,skipC=!cOk&&noCardio(t),canSkip=!cOk&&!skipC&&wk&&!!gd;
+ const cardioA=`<div class="act cardio${cOk?' done':''}"${cs.length?` data-a="cardiolist" role="button" tabindex="0" aria-label="Ver e editar cardio de hoje"`:''}><div class="ic">${ICON.pulse}</div><div><b>Cardio${cm?` · ${cm} min`:''}</b><span class="s">${skipC?'Hoje sem cardio · foguinho contou':cs.length?cs.map(c=>cardioTxt(c,true)).join(' + '):`${CARDIO_GOAL} min de bike, esteira ou escada`}</span></div>${cOk?`<div class="done-chip">${ICON.check}</div>`:cs.length?`<span class="btn sm">Completar</span>`:`<button class="btn sm" data-a="cardio">Registrar</button>`}${canSkip?`<button class="lnk livre-l" data-a="skipc">Hoje sem cardio</button>`:skipC?`<button class="lnk livre-l" data-a="unskipc">Desfazer</button>`:''}</div>`;
  const js=d?d.jj:[];const jjA=`<div class="act jj${js.length?' done':''}"${js.length?` data-a="day" data-k="${t}" role="button" tabindex="0"`:''}><div class="ic">${ICON.belt}</div><div><b>Jiu-jitsu</b><span class="s">${js.length?js.map(j=>{const p=j.rolas.filter(r=>r==='pesado').length;return `${plural(j.rolas.length,'rola','rolas')}${p?` · ${p} pesado${p>1?'s':''}`:''}${j.full?'':' · parcial'}`}).join(' + '):`Meta: 3 por semana · ${w.jj}/3`}</span></div>${js.length?`<div class="done-chip">${ICON.check}</div>`:`<button class="btn sm" data-a="jj">Registrar</button>`}</div>`;
  const ms=d?d.mt:[];const mtA=`<div class="act mt${ms.length?' done':''}"${ms.length?` data-a="day" data-k="${t}" role="button" tabindex="0"`:''}><div class="ic">${ICON.zap}</div><div><b>Muay Thai</b><span class="s">${ms.length?'Foi hoje':'Só marca se foi'}</span></div>${ms.length?`<div class="done-chip">${ICON.check}</div>`:`<button class="btn sm" data-a="mt">Marcar</button>`}</div>`;
  const ws=weekStart(t),wSorted=[...S.weights].sort((a,b)=>a.date<b.date?-1:1),lastW=wSorted[wSorted.length-1],weighed=S.weights.some(x=>x.date>=ws&&x.date<=t);
@@ -944,6 +945,9 @@ ACT.mt=b=>{const k=b&&b.dataset.k||today();sheet(`<h3>Muay Thai</h3>${dateFld(k)
 ACT.savemt=()=>{const k=pickDate();if(S.mt.some(m=>m.date===k)){closeSheet();toast('Já estava marcado nesse dia',{icon:'info'});return}S.mt.push({id:uid(),date:k});save(true);closeSheet();render(true);toast('Muay Thai marcado',{icon:'zap'})};
 ACT.peso=b=>{const k=b&&b.dataset.k||today(),ws=[...S.weights].sort((a,c)=>a.date<c.date?-1:1),l=ws[ws.length-1];sheet(`<h3>Registrar peso</h3><p>De manhã, uma vez por semana, comendo parecido. O peso varia de um dia pro outro, então olha a tendência no gráfico.</p>${dateFld(k)}<div class="fld"><span>Peso (kg)</span>${pstp('wkg',l?fmtKg(l.kg):'87,5',.1)}</div><button class="btn pri block" data-a="savepeso">Salvar peso</button>`)};
 ACT.savepeso=()=>{const k=pickDate(),kg=num($('#wkg').value);if(!kg||kg<30||kg>250){toast('Confere o peso',{icon:'info'});return}S.weights=S.weights.filter(w=>w.date!==k);S.weights.push({id:uid(),date:k,kg:r1(kg)});save(true);closeSheet();render(true);toast(`Peso salvo: ${fmtKg(kg)} kg`,{icon:'scale'})};
+ACT.skipc=()=>sheet(`<h3>Hoje sem cardio?</h3><p>O foguinho de hoje conta só com a academia. A meta de cardio da semana continua contando só os dias em que você fez.</p><button class="btn pri block" data-a="skipgo">${ICON.flame}Contar o foguinho sem cardio</button><button class="btn ghost block" data-a="close">Cancelar</button>`);
+ACT.skipgo=()=>{const k=today();withStreak(()=>{if(!S.nocardio.includes(k))S.nocardio.push(k);save(true)});closeSheet();render(true);toast('Foguinho de hoje garantido',{icon:'flame'})};
+ACT.unskipc=()=>{const k=today();S.nocardio=S.nocardio.filter(x=>x!==k);save(true);render(true);toast('Desfeito',{icon:'rotate'})};
 ACT.livre=()=>sheet(`<h3>Treino livre</h3><p>Pra quando você faz um treino diferente do seu, tipo com um amigo. Conta pro foguinho e pra meta da semana, e não mexe na sequência A–E.</p><button class="btn pri block" data-a="start" data-w="L">${ICON.pencil}Anotar exercícios e cargas</button><button class="btn block" data-a="livreok">${ICON.check}Só marcar que treinei</button><button class="btn ghost block" data-a="close">Cancelar</button>`);
 ACT.livreok=()=>{const k=today();withStreak(()=>{S.sessions.push({id:uid(),date:k,wid:'L',t0:Date.now(),t1:null,done:true,manual:true,items:[]});save(true)});closeSheet();render(true);toast('Treino livre registrado',{icon:'dumbbell'})};
 ACT.manual=b=>{const k=b.dataset.k;SH={w:nextWid()};sheet(`<h3>Registrar academia</h3><p>Pra quando você treinou e esqueceu de usar o app. Fica registrado sem as cargas e a sequência de treinos anda.</p>${dateFld(k)}<div class="fld"><span>Qual treino?</span><div class="seg" style="margin:0">${ORDER.concat('L').map(w=>`<button data-a="mw" data-v="${w}" class="${w===SH.w?'on':''}">${w==='L'?'Livre':w}</button>`).join('')}</div></div><button class="btn pri block" data-a="savemanual">Salvar</button>`)};
@@ -968,7 +972,7 @@ function daySheet(k){const I=buildIndex(),d=I[k]||{gym:[],cardio:[],jj:[],mt:[],
  const sec=(title,items)=>items.length?`<div class="dd-sec"><h4>${title}</h4>${items.join('')}</div>`:'';
  const del=(ty,id)=>`<button class="del" data-a="del" data-t="${ty}" data-id="${id}" data-confirm="Apagar?" aria-label="Apagar">${ICON.trash}</button>`;
  let h=`<h3>${cap(fmtLong(k))}</h3>`;
- if(complete(I,k))h+=`<div class="status good" style="margin:0 0 6px">${ICON.flame}Dia completo: academia + cardio</div>`;else if(S.streak.restored.includes(k))h+=`<div class="status" style="margin:0 0 6px;color:#7cc4ff">${ICON.shield}Foguinho salvo com restaurar</div>`;
+ if(complete(I,k))h+=`<div class="status good" style="margin:0 0 6px">${ICON.flame}Dia completo: ${noCardio(k)&&cardioMin(I[k])<CARDIO_GOAL?'academia (sem cardio)':'academia + cardio'}</div>`;else if(S.streak.restored.includes(k))h+=`<div class="status" style="margin:0 0 6px;color:#7cc4ff">${ICON.shield}Foguinho salvo com restaurar</div>`;
  h+=sec('Academia',d.gym.map(s=>`<div class="dd-item"><div><b>${wTitle(s.wid)}</b>${s.manual?'<div class="tiny">Registrado sem detalhes</div>':`<ul>${sessionLines(s).slice(1).map(l=>`<li>${esc(l.slice(2))}</li>`).join('')}</ul><button class="btn sm" style="margin-top:10px" data-a="edit" data-id="${s.id}">${ICON.pencil}Editar cargas e reps</button>`}</div>${del('s',s.id)}</div>`));
  h+=sec('Cardio',d.cardio.map(c=>{const ex=[c.km?fmtKg(c.km)+' km':'',c.kcal?Math.round(c.kcal)+' kcal':'',c.spd?'vel. '+fmtKg(c.spd):''].filter(Boolean).join(' · ');return `<div class="dd-item"><div><b>${CT[c.type]||esc(c.type)} · ${c.min} min</b>${ex?`<div class="tiny">${esc(ex)}</div>`:''}</div><div class="row" style="gap:4px"><button class="del" data-a="cardio" data-id="${c.id}" aria-label="Editar">${ICON.pencil}</button>${del('c',c.id)}</div></div>`}));
  h+=sec('Jiu-jitsu',d.jj.map(j=>`<div class="dd-item"><div><b>${plural(j.rolas.length,'rola','rolas')}${j.full?'':' · treino parcial'}</b><div class="chips" style="margin:6px 0 0;min-height:0">${j.rolas.map(r=>`<span class="chip ${r}">${RL[r]}</span>`).join('')}</div></div>${del('j',j.id)}</div>`));
